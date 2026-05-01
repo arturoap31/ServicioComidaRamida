@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17130e">
+  <title>Perro Loco | Pedido rapido por WhatsApp</title>
+  <meta name="description" content="Carta clara, pedido rapido y checkout directo por WhatsApp para Perro Loco.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="site-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a href="#inicio" class="brand" aria-label="Ir al inicio de Perro Loco">
+        <img
+          src="assets/logo-perro-loco.png"
+          alt="Logo de Perro Loco"
+          class="brand-logo"
+          width="46"
+          height="46"
+          decoding="async"
+          onerror="this.style.display='none'"
+        >
+        <span class="brand-text">
+          <span class="brand-mark">Perro Loco</span>
+          <span class="brand-copy">Sabor callejero que se antoja.</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegacion principal">
+        <a href="#catalogo">Carta</a>
+        <a href="#pedido" id="navBuildLink" aria-controls="pedido">Armar pedido</a>
+        <a href="#pago">Pago</a>
+      </nav>
+
+      <button type="button" class="cart-trigger" id="cartTrigger" aria-expanded="false" aria-controls="cartDrawer">
+        <span>Carrito</span>
+        <strong id="cartTriggerCount">0</strong>
+      </button>
+    </div>
+  </header>
+
+  <div class="cart-overlay" id="cartOverlay" aria-hidden="true" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cartDrawerTitle">
+    <div class="drawer-head">
+      <div>
+        <p class="eyebrow">Pedido actual</p>
+        <h2 id="cartDrawerTitle">Carrito</h2>
+      </div>
+      <button type="button" class="icon-button" id="cartCloseButton" aria-label="Cerrar carrito">Cerrar</button>
+    </div>
+
+    <div class="cart-flow" id="cartFlow">
+      <div class="cart-summary" id="cartSummary">
+        <span class="summary-kicker">Resumen</span>
+        <strong>0 productos</strong>
+        <p>Total estimado S/ 0</p>
+      </div>
+
+      <div class="cart-items-shell" id="cartItemsBlock">
+        <div id="cartItems" class="cart-items"></div>
+      </div>
+
+      <div class="cart-customer-block" id="cartCustomerBlock">
+        <div class="cart-customer field">
+          <label for="customerNameInput">Nombre del cliente</label>
+          <input
+            id="customerNameInput"
+            name="customerNameInput"
+            type="text"
+            maxlength="120"
+            autocomplete="name"
+            placeholder="Escribe tu nombre"
+            required
+          >
+        </div>
+
+        <div class="cart-customer field">
+          <label for="customerPhoneInput">Telefono</label>
+          <input
+            id="customerPhoneInput"
+            name="customerPhoneInput"
+            type="tel"
+            maxlength="24"
+            autocomplete="tel"
+            inputmode="tel"
+            placeholder="Ejemplo: 990603334"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="cart-actions-shell" id="cartActionsBlock">
+        <div class="cart-actions">
+          <button id="clearCartButton" class="button button-secondary full-width" type="button">Vaciar carrito</button>
+          <button id="checkoutButton" class="button button-primary full-width" type="button">Pedir por WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <button type="button" class="admin-toggle hidden" id="adminMetricsToggle" aria-expanded="false" aria-controls="adminMetricsPanel">Metricas</button>
+  <aside class="admin-panel hidden" id="adminMetricsPanel" role="dialog" aria-modal="false" aria-labelledby="adminMetricsTitle" aria-hidden="true" aria-live="polite">
+    <div class="admin-panel-head">
+      <strong id="adminMetricsTitle">Metricas locales</strong>
+      <button type="button" class="icon-button" id="adminMetricsClose">Cerrar</button>
+    </div>
+    <p class="admin-panel-note">Solo visible en modo admin (<code>?admin=1</code> o <code>Ctrl+Shift+M</code>).</p>
+    <div class="admin-metrics" id="adminMetricsContent"></div>
+    <div class="admin-panel-actions">
+      <button type="button" class="button button-secondary" id="adminMetricsRefresh">Actualizar</button>
+      <button type="button" class="button button-secondary" id="adminMetricsExport">Exportar JSON</button>
+      <button type="button" class="button button-secondary" id="adminMetricsReset">Reset</button>
+    </div>
+  </aside>
+
+  <section class="store-status-banner hidden" id="storeStatusBanner" role="status" aria-live="polite">
+    <strong>Tienda cerrada</strong>
+    <p id="storeStatusMessage">Estamos cerrados por el momento. Vuelve en un rato.</p>
+  </section>
+
+  <main class="page-shell" id="inicio">
+    <section class="hero-panel">
+      <div class="hero-copy-block">
+        <p class="eyebrow">Antojo resuelto en minutos.</p>
+        <h1>Perro Loco, sabor callejero de verdad.</h1>
+        <p class="hero-text">
+          Elige tu favorito, personalizalo a tu gusto y envialo por WhatsApp en menos de un minuto.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#catalogo" class="button button-primary">Ver carta</a>
+          <a href="#pedido" class="button button-secondary" id="heroBuildButton" aria-controls="pedido">Armar pedido</a>
+        </div>
+
+        <div class="hero-points" aria-label="Beneficios de pedido">
+          <article>
+            <strong>Pedido rapido</strong>
+            <p>Arma tu pedido al toque, sin registros ni vueltas.</p>
+          </article>
+          <article>
+            <strong>Ubicación</strong>
+            <p>Bellavista, Callao. Listos para atenderte.</p>
+          </article>
+          <article>
+            <strong>Metodo de Pago</strong>
+            <p>Yape <code>990603334</code> a nombre de <code>Alejandro</code>.</p>
+          </article>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <p class="section-kicker">Como funciona</p>
+        <ol class="process-list">
+          <li>Eliges una categoria y tu producto ideal.</li>
+          <li>Ajustas cremas, extras y cantidad.</li>
+          <li>Envias el pedido por WhatsApp y listo.</li>
+        </ol>
+
+        <div class="service-note" id="pago">
+          <span class="summary-kicker">Pago</span>
+          <strong>Yape 990603334</strong>
+          <p>A nombre de Alejandro. Tu mensaje de pedido ya sale con este dato incluido.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="menu-shell">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Carta</p>
+          <h2>Nuestra carta</h2>
+        </div>
+        <p class="section-note">Elige tu antojo, personalizalo y cerralo por WhatsApp al instante.</p>
+      </div>
+
+      <nav class="category-tabs" aria-label="Categorias de productos" id="categoryTabs"></nav>
+
+      <div class="ordering-grid">
+        <section class="catalog-column" id="catalogo">
+          <div class="product-grid" id="productGrid"></div>
+        </section>
+
+        <aside class="builder-column">
+          <div class="builder-sheet" id="builderSheet" role="dialog" aria-modal="true" aria-labelledby="builderTitle" aria-hidden="true">
+            <button type="button" class="builder-sheet-backdrop" id="builderBackdrop" aria-label="Cerrar armado"></button>
+
+            <section class="builder-card" id="pedido" aria-labelledby="builderTitle" tabindex="-1">
+              <div class="builder-top">
+                <div>
+                  <p class="section-kicker">Armado rapido</p>
+                  <h2 id="builderTitle">Personaliza tu pedido</h2>
+                </div>
+                <button type="button" class="icon-button builder-close" id="builderCloseButton">Cerrar</button>
+              </div>
+
+              <div class="selection-summary" id="selectedProductSummary" role="status" aria-live="polite">
+                <span class="summary-kicker">Producto seleccionado</span>
+                <strong>Ningun producto elegido</strong>
+                <p>Elige una opcion de la carta para empezar.</p>
+              </div>
+
+              <form id="productForm" class="product-form">
+                <div class="form-grid compact-grid">
+                  <div class="field">
+                    <label for="selectedProduct">Producto</label>
+                    <input id="selectedProduct" type="text" readonly value="Selecciona un producto del catalogo">
+                  </div>
+
+                  <div class="field field-quantity">
+                    <label for="quantity">Cantidad</label>
+                    <input id="quantity" name="quantity" type="number" min="1" step="1" inputmode="numeric" value="1" required>
+                  </div>
+                </div>
+
+                <div id="foodFields" class="option-group hidden">
+                  <section class="option-panel">
+                    <div class="option-head">
+                      <span class="field-label">Cremas</span>
+                      <p>Marca todas las que quieras incluir.</p>
+                    </div>
+                    <div id="saucesOptions" class="checklist"></div>
+                  </section>
+
+                  <section class="option-panel">
+                    <div class="option-head">
+                      <span class="field-label">Adicionales</span>
+                      <p>Suma extras para dejarlo a tu gusto.</p>
+                    </div>
+                    <div id="additionalsOptions" class="checklist"></div>
+                  </section>
+
+                  <section class="option-panel">
+                    <div class="option-head">
+                      <label for="notesInput">Observacion</label>
+                      <p>Dejanos indicaciones para cocina.</p>
+                    </div>
+                    <textarea id="notesInput" name="notesInput" rows="3" placeholder="Ejemplo: sin cebolla, bien tostado, etc."></textarea>
+                  </section>
+                </div>
+
+                <div id="drinkFields" class="option-group hidden">
+                  <section class="option-panel">
+                    <div class="option-head">
+                      <label for="drinkSize">Tamano</label>
+                      <p>Selecciona la presentacion disponible.</p>
+                    </div>
+                    <select id="drinkSize" name="drinkSize">
+                      <option value="">Selecciona un tamano</option>
+                    </select>
+                  </section>
+
+                  <section class="option-panel">
+                    <div class="option-head">
+                      <span class="field-label">Estado</span>
+                      <p>Define como se entrega la bebida.</p>
+                    </div>
+                    <div class="radio-group">
+                      <label><input type="radio" name="drinkState" value="al tiempo"> Al tiempo</label>
+                      <label><input type="radio" name="drinkState" value="helado"> Helado</label>
+                    </div>
+                  </section>
+                </div>
+
+                <button id="addToCartButton" type="submit" class="button button-primary full-width">Agregar al carrito</button>
+              </form>
+            </section>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <article>
+        <p class="section-kicker">WhatsApp</p>
+        <h3>Pedido al toque</h3>
+        <p>Envias tu orden completa por WhatsApp en un solo paso.</p>
+      </article>
+      <article>
+        <p class="section-kicker">Rapidez</p>
+        <h3>Sin esperas innecesarias</h3>
+        <p>Desde que eliges hasta que envias, todo fluye en segundos.</p>
+      </article>
+      <article>
+        <p class="section-kicker">Pago facil</p>
+        <h3>Todo claro</h3>
+        <p>Ves el total estimado y pagas por Yape sin complicarte.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="footerYear"></span> Perro Loco. <span class="footer-credit">Desarrollado por NousDev_.</span></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

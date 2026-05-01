@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perro Loco Admin</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+  <div class="site-bg" aria-hidden="true"></div>
+
+  <main class="admin-shell">
+    <section class="admin-card" id="loginCard">
+      <h1>Panel admin</h1>
+      <p>Ingresa para gestionar pedidos, productos y estado de tienda.</p>
+      <form id="loginForm" class="admin-form">
+        <label for="username">Usuario</label>
+        <input id="username" name="username" type="text" autocomplete="username" required>
+
+        <label for="password">Contrasena</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+        <button class="button button-primary" type="submit">Ingresar</button>
+      </form>
+      <p id="loginError" class="admin-error hidden"></p>
+    </section>
+
+    <section class="admin-card hidden" id="dashboardCard">
+      <div class="admin-head">
+        <div>
+          <h2>Panel operativo</h2>
+          <p id="lastRefreshText">Todavia no hay datos cargados.</p>
+        </div>
+        <div class="admin-actions">
+          <button id="refreshButton" type="button" class="button button-secondary">Actualizar</button>
+          <button id="logoutButton" type="button" class="button button-secondary">Salir</button>
+        </div>
+      </div>
+
+      <div class="admin-realtime-notice hidden" id="adminRealtimeNotice" role="status" aria-live="polite" aria-atomic="true">
+        <span id="adminRealtimeNoticeText"></span>
+      </div>
+
+      <nav class="admin-section-nav" aria-label="Secciones del panel admin">
+        <button type="button" class="admin-section-tab is-active" data-section-target="metricas" aria-controls="metricsSection" aria-current="page">Metricas</button>
+        <button type="button" class="admin-section-tab" data-section-target="pedidos" aria-controls="ordersSection">Pedidos <span id="ordersUnreadBadge" class="nav-badge hidden" aria-live="polite" aria-atomic="true">0</span></button>
+        <button type="button" class="admin-section-tab" data-section-target="reportes" aria-controls="reportsSection">Reportes</button>
+        <button type="button" class="admin-section-tab" data-section-target="tienda" aria-controls="storeSection">Estado tienda</button>
+        <button type="button" class="admin-section-tab" data-section-target="productos" aria-controls="productsSection">Productos</button>
+      </nav>
+
+      <div class="dashboard-layout">
+        <section class="admin-section-card admin-section-panel" id="metricsSection" data-section="metricas">
+          <div class="orders-head">
+            <h3>Metricas</h3>
+            <p class="admin-section-note">Resumen rapido de conversion y actividad reciente.</p>
+          </div>
+          <div class="metrics-grid" id="metricsGrid"></div>
+        </section>
+
+        <section class="admin-section-card admin-section-panel is-section-hidden" id="ordersSection" data-section="pedidos">
+          <div class="orders-head orders-head-controls">
+            <div>
+              <h3>Pedidos</h3>
+              <p class="admin-section-note">Revisa pedidos activos y actualiza su estado al instante.</p>
+            </div>
+            <label class="admin-select-field" for="ordersLimit">
+              <span>Mostrar</span>
+              <select id="ordersLimit">
+                <option value="20">20</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="orders-wrap">
+            <table class="orders-table" id="ordersTable">
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Codigo</th>
+                  <th>Cliente</th>
+                  <th>Telefono</th>
+                  <th>Estado</th>
+                  <th>Total</th>
+                  <th>Items</th>
+                  <th>Accion</th>
+                  <th>Factura</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="orders-mobile-list" id="ordersMobileList" aria-live="polite"></div>
+        </section>
+
+        <section class="admin-section-card admin-section-panel is-section-hidden" id="reportsSection" data-section="reportes">
+          <div class="orders-head">
+            <div>
+              <h3>Reporteria de ventas</h3>
+              <p class="admin-section-note">Analitica basada en pedidos registrados y su payload historico.</p>
+            </div>
+          </div>
+
+          <div class="reports-grid" id="reportsSummaryGrid"></div>
+
+          <section class="reports-block">
+            <h4>Pedidos y total por dia</h4>
+            <div class="orders-wrap">
+              <table class="orders-table reports-table" id="reportsByDayTable">
+                <thead>
+                  <tr>
+                    <th>Dia</th>
+                    <th>Pedidos</th>
+                    <th>Total vendido</th>
+                  </tr>
+                </thead>
+                <tbody id="reportsByDayBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="reports-block">
+            <h4>Producto mas vendido por dia de semana</h4>
+            <div class="orders-wrap">
+              <table class="orders-table reports-table" id="reportsWeekdayTable">
+                <thead>
+                  <tr>
+                    <th>Dia de semana</th>
+                    <th>Producto top</th>
+                    <th>Unidades</th>
+                  </tr>
+                </thead>
+                <tbody id="reportsWeekdayBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="admin-section-card admin-section-panel is-section-hidden" id="storeSection" data-section="tienda">
+          <div class="orders-head">
+            <h3>Estado de tienda</h3>
+            <p class="admin-section-note">Define si la tienda recibe pedidos y que mensaje ve el cliente.</p>
+          </div>
+          <form id="storeSettingsForm" class="admin-form admin-form-wide admin-form-section">
+            <label class="admin-inline-field" for="storeOpenToggle">
+              <input id="storeOpenToggle" name="storeOpenToggle" type="checkbox" checked>
+              <span>Tienda abierta</span>
+            </label>
+
+            <label for="storeClosedMessage">Mensaje de cierre</label>
+            <textarea id="storeClosedMessage" name="storeClosedMessage" rows="2" maxlength="240" required></textarea>
+
+            <button id="saveStoreSettingsButton" class="button button-primary" type="submit">Guardar estado</button>
+            <p id="storeSettingsFeedback" class="admin-feedback hidden"></p>
+          </form>
+        </section>
+
+        <section class="admin-section-card admin-section-panel is-section-hidden" id="productsSection" data-section="productos">
+          <div class="products-layout">
+            <section class="products-panel products-panel-form" aria-labelledby="productsManagementHeading">
+              <div class="orders-head products-panel-head">
+                <div>
+                  <h3 id="productsManagementHeading">Gestion de productos</h3>
+                  <p class="admin-section-note">Crea, edita y controla la disponibilidad de tu carta.</p>
+                </div>
+              </div>
+
+              <form id="productFormAdmin" class="admin-form admin-form-wide admin-form-section product-form-admin">
+                <h4 id="productFormTitle">Agregar producto</h4>
+                <label for="productName">Nombre</label>
+                <input id="productName" name="name" type="text" maxlength="120" required>
+
+                <label for="productCategory">Categoria</label>
+                <select id="productCategory" name="category" required>
+                  <option value="hamburguesas">Hamburguesas</option>
+                  <option value="pepitos">Pepitos</option>
+                  <option value="perros">Perros</option>
+                  <option value="shawarma">Shawarma</option>
+                  <option value="bebidas">Bebidas</option>
+                </select>
+
+                <label for="productType">Tipo</label>
+                <select id="productType" name="type" required>
+                  <option value="food">Comida</option>
+                  <option value="drink">Bebida</option>
+                </select>
+
+                <label for="productPrice">Precio</label>
+                <input id="productPrice" name="price" type="number" min="0.01" step="0.01" required>
+
+                <label for="productDescription">Descripcion</label>
+                <textarea id="productDescription" name="description" rows="2" maxlength="500"></textarea>
+
+                <label for="productSizes">Tamanos (solo bebidas, separados por coma)</label>
+                <input id="productSizes" name="sizes" type="text" placeholder="Lata, 500ml, 1 litro">
+
+                <label for="productIngredients">Ingredientes/adicionales (solo comidas, separados por coma)</label>
+                <input id="productIngredients" name="ingredients" type="text" placeholder="Tocino, queso, papas al hilo">
+
+                <label class="admin-inline-field" for="productIsAvailable">
+                  <input id="productIsAvailable" name="is_available" type="checkbox" checked>
+                  <span>Disponible para clientes</span>
+                </label>
+
+                <div class="product-form-actions">
+                  <button id="saveProductButton" class="button button-primary" type="submit">Agregar producto</button>
+                  <button id="cancelEditProductButton" class="button button-secondary hidden" type="button">Cancelar edicion</button>
+                </div>
+                <p id="productFormFeedback" class="admin-feedback hidden"></p>
+              </form>
+            </section>
+
+            <section class="products-panel products-panel-list" aria-labelledby="productsListHeading">
+              <div class="orders-head products-panel-head">
+                <div>
+                  <h3 id="productsListHeading">Productos</h3>
+                  <p class="admin-section-note">Consulta el listado actual y edita cada item sin salir de esta vista.</p>
+                </div>
+              </div>
+
+              <div class="orders-wrap">
+                <table class="orders-table" id="productsTable">
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th>Categoria</th>
+                      <th>Tipo</th>
+                      <th>Precio</th>
+                      <th>Disponibilidad</th>
+                      <th>Accion</th>
+                    </tr>
+                  </thead>
+                  <tbody id="productsTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="products-mobile-list" id="productsMobileList" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

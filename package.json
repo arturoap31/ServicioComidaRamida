@@ -1,0 +1,13 @@
+{
+  "name": "comida-rapida-perro-loco",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "netlify dev",
+    "check": "node --check script.js && node --check admin.js && node --check netlify/functions/_lib/auth.js && node --check netlify/functions/_lib/db.js && node --check netlify/functions/_lib/http.js && node --check netlify/functions/_lib/admin.js && node --check netlify/functions/_lib/catalog.js && node --check netlify/functions/admin-login.js && node --check netlify/functions/admin-metrics.js && node --check netlify/functions/admin-orders.js && node --check netlify/functions/admin-stream.js && node --check netlify/functions/admin-products.js && node --check netlify/functions/admin-reports.js && node --check netlify/functions/admin-store-settings.js && node --check netlify/functions/catalog-products.js && node --check netlify/functions/store-settings.js && node --check netlify/functions/create-order.js && node --check netlify/functions/db-init.js && node --check netlify/functions/track-event.js"
+  },
+  "dependencies": {
+    "@netlify/neon": "latest",
+    "pg": "^8.20.0"
+  }
+}
